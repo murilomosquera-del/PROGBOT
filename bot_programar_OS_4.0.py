@@ -212,7 +212,7 @@ df_bi_pcp_base_os = pd.read_csv(
 df_bi_pcp_base_os['PRAZO'] = pd.to_datetime(df_bi_pcp_base_os['PRAZO'], errors ="coerce")
 df_bi_pcp_base_os['PRAZO'] = df_bi_pcp_base_os['PRAZO'].dt.date
 
-df_bi_pcp_base_os = df_bi_pcp_base_os.loc[df_bi_pcp_base_os['PRAZO'] == carteira_futura]
+df_bi_pcp_base_os = df_bi_pcp_base_os.loc[df_bi_pcp_base_os['PRAZO'] == carteira_atual]
                                            
 
 dtype_map_base_wfm = {
@@ -398,6 +398,7 @@ FILTRO_DESPROGRAMAR = (
 
 
 FILTRO_PREV_LV = (
+   ~df_eqm_wfm_merged['Status'].eq('Despachado') &
     df_eqm_wfm_merged['RECURSO_EXECUTOR'].eq('PROPRIO') &
     df_eqm_wfm_merged['CLASSIFICACAO'].eq('CARTEIRA') &
     df_eqm_wfm_merged['RECURSO'].eq('LINHA VIVA') &
@@ -408,6 +409,7 @@ FILTRO_PREV_LV = (
 )
 
 FILTRO_PREV_PBT = (
+   ~df_eqm_wfm_merged['Status'].eq('Despachado') &
     df_eqm_wfm_merged['RECURSO_EXECUTOR'].eq('PROPRIO') &
     df_eqm_wfm_merged['CLASSIFICACAO'].eq('CARTEIRA') &
     df_eqm_wfm_merged['RECURSO'].eq('LINHA MORTA') &
@@ -419,6 +421,7 @@ FILTRO_PREV_PBT = (
 FILTRO_PREV_REDES = (
 
     (
+    ~df_eqm_wfm_merged['Status'].eq('Despachado') &  
     df_eqm_wfm_merged['RECURSO_EXECUTOR'].eq('PROPRIO') &
     df_eqm_wfm_merged['CLASSIFICACAO'].eq('CARTEIRA') &
     df_eqm_wfm_merged['RECURSO'].eq('LINHA MORTA') &
@@ -428,6 +431,7 @@ FILTRO_PREV_REDES = (
     ) |
 
     (
+    ~df_eqm_wfm_merged['Status'].eq('Despachado') &
     df_eqm_wfm_merged['RECURSO_EXECUTOR'].isna() &
     df_eqm_wfm_merged['RECURSO'].isin(['LINHA MORTA','LINHA VIVA']) &
     df_eqm_wfm_merged['TIPO_DEFEITO'].eq('ESTRUTURAL') &
@@ -442,6 +446,7 @@ FILTRO_PREV_REDES = (
 )
 
 FILTRO_PREV_LEVE = (
+    ~df_eqm_wfm_merged['Status'].eq('Despachado') &
     df_eqm_wfm_merged['RECURSO_EXECUTOR'].isna() &
     df_eqm_wfm_merged['CARTEIRA_ATUAL'].eq('NAO') &
     df_eqm_wfm_merged['RECURSO'].eq('LINHA MORTA') &
@@ -2452,22 +2457,25 @@ def processar_lotes_desprogramar(df_os, num_lotes, start_lote=1):
        
 
 
+if num_lotes_LV > 0:
+    processar_lotes(df_LV, num_lotes_LV, "LV",start_lote=1)
+
+if num_lotes_LM > 0:
+    processar_lotes(df_LM, num_lotes_LM, "LM",start_lote=1)  
 
 
-
-
-
-# if num_lotes_LM > 0:
-#     processar_lotes(df_LM, num_lotes_LM, "LM",start_lote=1)  
-
-# if num_lotes_LV > 0:
-#     processar_lotes(df_LV, num_lotes_LV, "LV",start_lote=1)
+if num_lotes_LEVE > 0:
+    processar_lotes(df_LEVE, num_lotes_LEVE, "LEVE",start_lote=1)    
     
 if num_lotes_REDES > 0:
     processar_lotes(df_REDES, num_lotes_REDES, "REDES",start_lote=1)
+
+
+
+
+
     
-if num_lotes_LEVE > 0:
-    processar_lotes(df_LEVE, num_lotes_LEVE, "LEVE",start_lote=1)
+
 
      
   
